@@ -171,9 +171,11 @@ async def pub_(bot, message):
             if user_have_db:
                 await user_db.drop_all()
                 await user_db.close()
-            temp.IS_FRWD_CHAT.remove(sts.TO)
+            if sts.get('TO') in temp.IS_FRWD_CHAT:
+                temp.IS_FRWD_CHAT.remove(sts.get('TO'))
             return await stop(client, user)
-        temp.IS_FRWD_CHAT.remove(sts.TO)
+        if sts.get('TO') in temp.IS_FRWD_CHAT:
+            temp.IS_FRWD_CHAT.remove(sts.get('TO'))
         await send(client, user, "<b>🎉 ғᴏʀᴡᴀᴅɪɴɢ ᴄᴏᴍᴘʟᴇᴛᴇᴅ</b>")
         await edit(user, m, 'ᴄᴏᴍᴘʟᴇᴛᴇᴅ', "completed", sts) 
         if user_have_db:
@@ -226,7 +228,7 @@ async def forward(user, bot, msg, m, sts, protect):
      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', e.value, sts)
      await asyncio.sleep(e.value)
      await edit(user, m, 'ᴘʀᴏɢʀᴇssɪɴɢ', 5, sts)
-     await forward(bot, msg, m, sts, protect)
+     await forward(user, bot, msg, m, sts, protect)
 
 # Don't Remove Credit Tg - @VJ_Botz
 # Subscribe YouTube Channel For Amazing Bot https://youtube.com/@Tech_VJ
@@ -487,8 +489,9 @@ async def restart_pending_forwads(bot, user):
        forward_id = await store_vars(user)
        sts = STS(forward_id)
        if settings['chat_id'] is None:
-           return await db.rmve_frwd(user)
+           await db.rmve_frwd(user)
            temp.forwardings -= 1
+           return
        if not sts.verify():
           temp.forwardings -=1
           return 
@@ -520,7 +523,9 @@ async def restart_pending_forwads(bot, user):
        else:
            extensions = None
        if not _bot:
-          return await msg_edit(m, "<code>You didn't added any bot. Please add a bot using /settings !</code>", wait=True)
+          await msg_edit(m, "<code>You didn't added any bot. Please add a bot using /settings !</code>", wait=True)
+          temp.forwardings -= 1
+          return
        if _bot['is_bot'] == True:
           data = _bot['token']
        else:
@@ -530,15 +535,19 @@ async def restart_pending_forwads(bot, user):
           client = await get_client(data, is_bot=il)
           await client.start()
        except Exception as e:  
-          return await m.edit(e)
+          await m.edit(e)
+          temp.forwardings -= 1
+          return
        try:
           await msg_edit(m, "<code>processing..</code>")
        except:
-          return await db.rmve_frwd(user)
+          await db.rmve_frwd(user)
+          temp.forwardings -= 1
+          return
        try: 
           await client.get_messages(sts.get("FROM"), sts.get("limit"))
        except:
-          await msg_edit(m, f"**Source chat may be a private channel / group. Use userbot (user must be member over there) or  if Make Your [Bot](t.me/{_bot['username']}) an admin over there**", retry_btn(firwd_id), True)
+          await msg_edit(m, f"**Source chat may be a private channel / group. Use userbot (user must be member over there) or  if Make Your [Bot](t.me/{_bot['username']}) an admin over there**", retry_btn(forward_id), True)
           return await stop(client, user)
        try:
           k = await client.send_message(i.TO, "Testing")
@@ -547,7 +556,9 @@ async def restart_pending_forwads(bot, user):
           await msg_edit(m, f"**Please Make Your [UserBot / Bot](t.me/{_bot['username']}) Admin In Target Channel With Full Permissions**", retry_btn(forward_id), True)
           return await stop(client, user)
     except:
-       return await db.rmve_frwd(user)
+       await db.rmve_frwd(user)
+       temp.forwardings -= 1
+       return
     user_have_db = False
     dburi = datas['db_uri']
     if dburi is not None:
@@ -632,9 +643,11 @@ async def restart_pending_forwads(bot, user):
             if user_have_db:
                 await user_db.drop_all()
                 await user_db.close()
-            temp.IS_FRWD_CHAT.remove(sts.TO)
+            if sts.get('TO') in temp.IS_FRWD_CHAT:
+                temp.IS_FRWD_CHAT.remove(sts.get('TO'))
             return await stop(client, user)
-        temp.IS_FRWD_CHAT.remove(sts.TO)
+        if sts.get('TO') in temp.IS_FRWD_CHAT:
+            temp.IS_FRWD_CHAT.remove(sts.get('TO'))
         await send(client, user, "<b>🎉 ғᴏʀᴡᴀᴅɪɴɢ ᴄᴏᴍᴘʟᴇᴛᴇᴅ</b>")
         if user_have_db:
             await user_db.drop_all()
@@ -706,12 +719,12 @@ async def get_bot_uptime(start_time):
     uptime_weeks = uptime_days // 7
     uptime_string = ""
     if uptime_weeks != 0:
-        uptime_string += f"{uptime_weeks % 7}w, "
-    if uptime_days != 0:
-        uptime_string += f"{uptime_days % 24}d, "
-    if uptime_hours != 0:
+        uptime_string += f"{uptime_weeks}w, "
+    if uptime_days % 7 != 0:
+        uptime_string += f"{uptime_days % 7}d, "
+    if uptime_hours % 24 != 0:
         uptime_string += f"{uptime_hours % 24}h, "
-    if uptime_minutes != 0:
+    if uptime_minutes % 60 != 0:
         uptime_string += f"{uptime_minutes % 60}m, "
     uptime_string += f"{uptime_seconds % 60}s"
     return uptime_string  
