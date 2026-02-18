@@ -55,9 +55,9 @@ async def start(client, message):
 
 @Client.on_message(filters.private & filters.command(['restart']) & filters.user(Config.BOT_OWNER))
 async def restart(client, message):
-    msg = await message.reply_text(text="<i>Trying to restarting.....</i>")
-    await asyncio.sleep(5)
-    await msg.edit("<i>Server restarted successfully ✅</i>")
+    msg = await message.reply_text(text="<i>Trying to restart...</i>")
+    await asyncio.sleep(2)
+    await msg.edit("<i>Restarting...</i>")
     system("git pull -f && pip3 install --no-cache-dir -r requirements.txt")
     execle(sys.executable, sys.executable, "main.py", environ)
 

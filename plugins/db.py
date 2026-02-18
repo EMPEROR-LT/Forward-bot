@@ -31,7 +31,7 @@ class MongoDB:
         file = {"file_id": file_id}
         return await self.files.insert_one(file)
         
-    async def is_file_exit(self, file_id):
+    async def is_file_exist(self, file_id):
         f = await self.files.find_one({"file_id": file_id})
         return bool(f)
         
